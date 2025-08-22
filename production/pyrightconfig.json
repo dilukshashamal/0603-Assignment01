@@ -1,0 +1,13 @@
+{
+  "include": ["production/src", "production"],
+  "exclude": ["**/node_modules", "**/__pycache__", "**/.*"],
+  "extraPaths": ["production/src"],
+  "pythonVersion": "3.13",
+  "pythonPlatform": "Windows",
+  "executionEnvironments": [
+    {
+      "root": "production",
+      "extraPaths": ["src"]
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+# Production Pipeline Configuration
+# Telco Customer Churn Prediction System
+
+# Data Processing Configuration
+data_processing:
+  random_state: 42
+  test_size: 0.2
+  validation_size: 0.2
+  stratify: true
+
+  # Missing value handling
+  missing_values:
+    strategy: "auto" # 'auto', 'drop', 'impute', 'custom'
+    numerical_strategy: "median" # 'mean', 'median', 'mode'
+    categorical_strategy: "mode" # 'mode', 'constant'
+    threshold: 0.3 # Drop columns with > 30% missing values
+
+  # Outlier detection
+  outlier_detection:
+    method: "iqr" # 'iqr', 'zscore', 'isolation_forest'
+    iqr_factor: 1.5
+    zscore_threshold: 3
+    isolation_contamination: 0.1
+    handle_outliers: "clip" # 'clip', 'remove', 'transform'
+
+  # Feature encoding
+  encoding:
+    categorical_strategy: "auto" # 'auto', 'onehot', 'label', 'ordinal'
+    max_categories: 10 # Max categories for one-hot encoding
+    handle_unknown: "ignore"
+    sparse_output: false
+
+  # Feature scaling
+  scaling:
+    method: "standard" # 'standard', 'minmax', 'robust', 'none'
+    feature_range: [0, 1] # For MinMaxScaler
+
+  # Feature binning
+  binning:
+    enabled: true
+    continuous_features: ["tenure", "MonthlyCharges", "TotalCharges"]
+    n_bins: 5
+    strategy: "quantile" # 'uniform', 'quantile', 'kmeans'
+
+# Model Configuration
+models:
+  # Model selection
+  enabled_models:
+    - "random_forest"
+    - "xgboost"
+    - "catboost"
+
+  # Random Forest
+  random_forest:
+    n_estimators: 200
+    max_depth: 20
+    min_samples_split: 5
+    min_samples_leaf: 2
+    max_features: "sqrt"
+    random_state: 42
+    n_jobs: -1
+
+  # XGBoost
+  xgboost:
+    n_estimators: 200
+    learning_rate: 0.1
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    eval_metric: "logloss"
+    verbosity: 0
+    n_jobs: -1
+
+  # CatBoost
+  catboost:
+    iterations: 200
+    learning_rate: 0.1
+    depth: 6
+    l2_leaf_reg: 3
+    random_seed: 42
+    verbose: false
+    thread_count: -1
+
+# Training Configuration
+training:
+  # Cross-validation
+  cv_folds: 5
+  cv_strategy: "stratified"
+  cv_shuffle: true
+  cv_random_state: 42
+
+  # Imbalanced data handling
+  imbalance_handling:
+    method: "smote" # 'smote', 'adasyn', 'borderline', 'none'
+    sampling_strategy: "auto"
+    k_neighbors: 5
+    random_state: 42
+
+  # Hyperparameter optimization
+  hyperparameter_tuning:
+    enabled: true
+    method: "grid" # 'grid', 'random', 'bayesian'
+    cv_folds: 3
+    n_iter: 50 # For random search
+    scoring: "f1"
+    n_jobs: -1
+
+# Evaluation Configuration
+evaluation:
+  # Primary metrics
+  primary_metrics:
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "accuracy"
+    - "roc_auc"
+    - "pr_auc"
+
+  # Business metrics
+  business_metrics:
+    customer_lifetime_value: 1900.8 # From analysis
+    retention_campaign_cost: 50
+    acquisition_cost: 200
+    retention_success_rate: 0.3
+    cost_fn_multiplier: 38.016 # CLV / campaign_cost ratio
+
+  # Threshold optimization
+  threshold_optimization:
+    enabled: true
+    objective: "business_value" # 'f1', 'business_value', 'recall'
+    threshold_range: [0.1, 0.9]
+    threshold_step: 0.05
+
+# Inference Configuration
+inference:
+  # Batch prediction
+  batch_processing:
+    chunk_size: 1000
+    parallel_processing: true
+    n_jobs: -1
+
+  # Real-time prediction
+  realtime:
+    timeout_seconds: 5
+    max_requests_per_minute: 1000
+    cache_predictions: true
+    cache_ttl_minutes: 60
+
+  # Output configuration
+  output:
+    include_probabilities: true
+    include_confidence_intervals: true
+    include_feature_importance: false
+    format: "json" # 'json', 'csv', 'parquet'
+
+# Logging Configuration
+logging:
+  level: "INFO" # 'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_handler:
+    enabled: true
+    filename: "churn_prediction.log"
+    max_bytes: 10485760 # 10MB
+    backup_count: 5
+  console_handler:
+    enabled: true
+
+# Model Persistence
+model_persistence:
+  save_directory: "./models"
+  save_format: "pickle" # 'pickle', 'joblib'
+  versioning: true
+  compression: true
+
+  # Model registry
+  registry:
+    enabled: true
+    backend: "local" # 'local', 'mlflow', 's3'
+    experiment_name: "churn_prediction"
+
+# Performance Configuration
+performance:
+  # Memory optimization
+  memory_optimization:
+    enabled: true
+    chunk_processing: true
+    garbage_collection: true
+
+  # Parallel processing
+  parallel_processing:
+    enabled: true
+    max_workers: 4
+    backend: "threading" # 'threading', 'multiprocessing'
+
+  # Caching
+  caching:
+    enabled: true
+    cache_size: 1000
+    ttl_minutes: 60
+
+# Monitoring Configuration
+monitoring:
+  # Data drift monitoring
+  data_drift:
+    enabled: true
+    reference_window: 30 # days
+    detection_method: "ks_test" # 'ks_test', 'chi2', 'jensen_shannon'
+    alert_threshold: 0.05
+
+  # Model performance monitoring
+  model_performance:
+    enabled: true
+    monitoring_window: 7 # days
+    performance_threshold: 0.7 # F1-score threshold
+    retrain_threshold: 0.65 # Trigger retraining
+
+  # Business metrics monitoring
+  business_monitoring:
+    enabled: true
+    roi_threshold: 0.0 # Minimum ROI
+    campaign_efficiency_threshold: 0.3
+    churn_prevention_threshold: 0.6
+
+# API Configuration (for deployment)
+api:
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+
+  # Rate limiting
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 100
+    burst_limit: 200
+
+  # Authentication
+  authentication:
+    enabled: false
+    api_key_required: false
+
+  # Documentation
+  docs:
+    enabled: true
+    title: "Churn Prediction API"
+    description: "Advanced customer churn prediction system"
+    version: "1.0.0"
+
+# Data Validation Configuration
+data_validation:
+  # Schema validation
+  schema_validation:
+    enabled: true
+    strict_mode: false
+
+  # Value validation
+  value_validation:
+    enabled: true
+    check_ranges: true
+    check_data_types: true
+    check_missing_values: true
+
+  # Data quality checks
+  quality_checks:
+    min_rows: 100
+    max_missing_percentage: 0.5
+    check_duplicates: true
+    check_outliers: true

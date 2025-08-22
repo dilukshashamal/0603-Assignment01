@@ -1,0 +1,100 @@
+[tool.pytest.ini_options]
+# Pytest configuration for ML pipeline testing
+
+# Test discovery patterns
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Output and reporting
+addopts = [
+    "-v",                                    # Verbose output
+    "--tb=short",                           # Short traceback format
+    "--strict-markers",                     # Require all markers to be defined
+    "--strict-config",                      # Require valid configuration
+    "--color=yes",                          # Colored output
+    "--durations=10",                       # Show 10 slowest tests
+    "--cov=src",                           # Coverage for src directory
+    "--cov-report=term-missing",           # Show missing lines in coverage
+    "--cov-report=html:htmlcov",           # HTML coverage report
+    "--cov-fail-under=80",                 # Fail if coverage below 80%
+]
+
+# Markers for test categorization
+markers = [
+    "unit: Unit tests that test individual components in isolation",
+    "integration: Integration tests that test component interactions", 
+    "slow: Tests that take a long time to run (> 5 seconds)",
+    "requires_model: Tests that require a trained model to be available",
+    "requires_data: Tests that require external data files",
+    "performance: Performance benchmark tests",
+    "regression: Regression tests to prevent breaking changes",
+    "smoke: Quick smoke tests for basic functionality",
+    "asyncio: Tests that use asyncio functionality"
+]
+
+# Test filtering
+filterwarnings = [
+    "ignore::UserWarning",
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+    "ignore::FutureWarning",
+    "ignore:.*sklearn.*:UserWarning",
+    "ignore:.*pandas.*:FutureWarning"
+]
+
+# Logging configuration for tests
+log_cli = true
+log_cli_level = "INFO"
+log_cli_format = "%(asctime)s [%(levelname)8s] %(name)s: %(message)s"
+log_cli_date_format = "%Y-%m-%d %H:%M:%S"
+
+# Test timeout configuration (removed due to compatibility)
+# timeout = 300
+
+# Asyncio configuration
+asyncio_mode = "auto"
+
+# Minimum Python version
+minversion = "3.8"
+
+# Required plugins
+required_plugins = ["pytest-cov", "pytest-mock", "pytest-asyncio"]
+
+[tool.coverage.run]
+# Coverage configuration
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__init__.py",
+    "*/conftest.py",
+    "*/setup.py"
+]
+branch = true
+parallel = true
+
+[tool.coverage.report]
+# Coverage reporting
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod"
+]
+ignore_errors = true
+show_missing = true
+precision = 2
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+[tool.coverage.xml]
+output = "coverage.xml"
